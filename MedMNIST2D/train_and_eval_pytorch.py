@@ -19,6 +19,14 @@ from torchvision.models import resnet18, resnet50
 from tqdm import trange
 
 
+def ema_update_teacher(model, teacher, momentum=0.9):
+    with torch.no_grad():
+        for param_s, param_t in zip(model.parameters(), teacher.parameters()):
+            param_t.data.mul_(momentum).add_((1 - momentum) * param_s.detach().data)
+        for buf_s, buf_t in zip(model.buffers(), teacher.buffers()):
+            buf_t.data.mul_(momentum).add_((1 - momentum) * buf_s.detach().data)
+
+
 def main(data_flag, output_root, num_epochs, gpu_ids, batch_size, size, download, model_flag, resize, as_rgb, model_path, run):
 
     lr = 0.001
@@ -88,6 +96,10 @@ def main(data_flag, output_root, num_epochs, gpu_ids, batch_size, size, download
         raise NotImplementedError
 
     model = model.to(device)
+    teacher = deepcopy(model)
+    for p in teacher.parameters():
+        p.requires_grad = False
+    teacher = teacher.to(device)
 
     train_evaluator = medmnist.Evaluator(data_flag, 'train', size=size)
     val_evaluator = medmnist.Evaluator(data_flag, 'val', size=size)
@@ -131,9 +143,10 @@ def main(data_flag, output_root, num_epochs, gpu_ids, batch_size, size, download
     
     for epoch in trange(num_epochs):        
         train_loss = train(model, train_loader, task, criterion, optimizer, device, writer)
-        
+        ema_update_teacher(model, teacher)
+
         train_metrics = test(model, train_evaluator, train_loader_at_eval, task, criterion, device, run)
-        val_metrics = test(model, val_evaluator, val_loader, task, criterion, device, run)
+        val_metrics = test(teacher, val_evaluator, val_loader, task, criterion, device, run)
         test_metrics = test(model, test_evaluator, test_loader, task, criterion, device, run)
         
         scheduler.step()
