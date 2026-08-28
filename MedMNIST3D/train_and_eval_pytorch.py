@@ -24,7 +24,8 @@ def ema_update_teacher(model, teacher, momentum=0.9):
         for param_s, param_t in zip(model.parameters(), teacher.parameters()):
             param_t.data.mul_(momentum).add_((1 - momentum) * param_s.detach().data)
         for buf_s, buf_t in zip(model.buffers(), teacher.buffers()):
-            buf_t.data.mul_(momentum).add_((1 - momentum) * buf_s.detach().data)
+            if buf_t.dtype == torch.float32:
+                buf_t.data.mul_(momentum).add_((1 - momentum) * buf_s.detach().data)
 
 
 def main(data_flag, output_root, num_epochs, gpu_ids, batch_size, size, conv, pretrained_3d, download, model_flag, as_rgb, shape_transform, model_path, run):
