@@ -163,8 +163,8 @@ def main(output_root, num_epochs, gpu_ids, batch_size, size, download, run):
         train_loaders.append(data.DataLoader(train_dataset, batch_size=batch_size, shuffle=True))
         val_loaders.append(data.DataLoader(val_dataset, batch_size=batch_size, shuffle=False))
         test_loaders.append(data.DataLoader(test_dataset, batch_size=batch_size, shuffle=False))
-        evaluators_val.append(medmnist.Evaluator(flag, 'val', size=size))
-        evaluators_test.append(medmnist.Evaluator(flag, 'test', size=size))
+        evaluators_val.append(Evaluator(flag, 'val', size=size))
+        evaluators_test.append(Evaluator(flag, 'test', size=size))
 
     # Build shared ResNet-50 backbone with one head per dataset
     print('==> Building joint model...')
