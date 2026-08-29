@@ -156,13 +156,13 @@ def main(output_root, num_epochs, gpu_ids, batch_size, size, download, run):
         criterions.append(get_criterion(task))
         DataClass = getattr(medmnist, info['python_class'])
 
-        train_dataset = DataClass(split='train', transform=data_transform, download=download, as_rgb=True, size=size)
-        val_dataset = DataClass(split='val', transform=data_transform, download=download, as_rgb=True, size=size)
-        test_dataset = DataClass(split='test', transform=data_transform, download=download, as_rgb=True, size=size)
+        ds_train = DataClass(split='train', transform=data_transform, download=download, as_rgb=True, size=size)
+        ds_val = DataClass(split='val', transform=data_transform, download=download, as_rgb=True, size=size)
+        ds_test = DataClass(split='test', transform=data_transform, download=download, as_rgb=True, size=size)
 
-        train_loaders.append(data.DataLoader(train_dataset, batch_size=batch_size, shuffle=True))
-        val_loaders.append(data.DataLoader(val_dataset, batch_size=batch_size, shuffle=False))
-        test_loaders.append(data.DataLoader(test_dataset, batch_size=batch_size, shuffle=False))
+        train_loaders.append(data.DataLoader(ds_train, batch_size=batch_size, shuffle=True))
+        val_loaders.append(data.DataLoader(ds_val, batch_size=batch_size, shuffle=False))
+        test_loaders.append(data.DataLoader(ds_test, batch_size=batch_size, shuffle=False))
         evaluators_val.append(Evaluator(flag, 'val', size=size))
         evaluators_test.append(Evaluator(flag, 'test', size=size))
 
