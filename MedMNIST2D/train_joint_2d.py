@@ -108,7 +108,7 @@ def main(output_root, num_epochs, gpu_ids, batch_size, size, download, run):
     dataset_flags = [
         'pathmnist', 'chestmnist', 'dermamnist', 'octmnist',
         'pneumoniamnist', 'retinamnist', 'breastmnist', 'bloodmnist',
-        'tissuemnist', 'organamnist', 'organcmnist', 'organmnist'
+        'tissuemnist', 'organamnist', 'organcmnist', 'organsmnist'
     ]
 
     lr = 0.001
